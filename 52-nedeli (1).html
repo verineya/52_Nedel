@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>52 недели</title>
+<meta name="theme-color" content="#10131c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="52 недели">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#10131c;
+    --surface:#1b2030;
+    --surface2:#232a3d;
+    --border:rgba(255,255,255,0.08);
+    --gold:#e0ac4f;
+    --gold-soft:#f0c878;
+    --sage:#6fae8f;
+    --muted:#93a0b8;
+    --text:#eef0f5;
+    --brick:#c96a5a;
+    --radius:18px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(224,172,79,0.10), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:rgba(224,172,79,0.35);}
+  h1,h2,h3,.serif{font-family:'Fraunces',Georgia,serif;}
+  .eyebrow{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:600;}
+  #app{max-width:520px; margin:0 auto; min-height:100vh; padding-top:calc(20px + var(--safe-top)); padding-bottom:calc(96px + var(--safe-bottom)); position:relative;}
+  .view{display:none; padding:0 18px; animation:fadein .35s ease;}
+  .view.active{display:block;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .hero{padding:4px 2px 22px;}
+  .hero h1{font-size:34px; margin:0 0 4px; font-weight:600; letter-spacing:-.01em;}
+  .hero h1 em{color:var(--gold); font-style:italic;}
+  .hero .sub{color:var(--muted); font-size:14px; line-height:1.5; max-width:38ch;}
+
+  .ring-row{display:flex; align-items:center; gap:18px; margin:22px 0 8px;}
+  .ring-wrap{position:relative; width:96px; height:96px; flex:none;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-bg{fill:none; stroke:var(--surface2); stroke-width:9;}
+  .ring-fg{fill:none; stroke:url(#ringGrad); stroke-width:9; stroke-linecap:round;}
+  .ring-num{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column;}
+  .ring-num b{font-family:'Fraunces',serif; font-size:24px; font-weight:600;}
+  .ring-num span{font-size:10px; color:var(--muted); letter-spacing:.06em;}
+  .ring-stats{display:flex; flex-direction:column; gap:6px;}
+  .ring-stat{display:flex; align-items:baseline; gap:7px;}
+  .ring-stat b{font-family:'Fraunces',serif; font-size:19px;}
+  .ring-stat span{font-size:12.5px; color:var(--muted);}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
+
+  .weave-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 16px 14px; margin:20px 0 18px;}
+  .weave-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px;}
+  .weave-head h3{margin:0; font-size:15px; font-weight:600;}
+  .weave-grid{display:grid; grid-template-columns:repeat(13, 1fr); gap:4px;}
+  .weave-cell{aspect-ratio:1; border-radius:4px; background:var(--surface2); position:relative; transition:transform .15s ease;}
+  .weave-cell.has-tasks{background:rgba(224,172,79,0.22);}
+  .weave-cell.current{box-shadow:0 0 0 2px var(--gold-soft); animation:pulse 2.2s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 2px var(--gold-soft);} 50%{box-shadow:0 0 0 2px rgba(240,200,120,0.4);}}
+  .weave-cell .focus-dot{position:absolute; right:3px; bottom:3px; width:5px; height:5px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,0.25);}
+  .weave-legend{display:flex; gap:14px; margin-top:12px; flex-wrap:wrap;}
+  .weave-legend span{font-size:11px; color:var(--muted); display:flex; align-items:center;}
+
+  .section-title{display:flex; align-items:center; justify-content:space-between; margin:26px 0 12px;}
+  .section-title h3{margin:0; font-size:17px; font-weight:600;}
+
+  .empty{border:1px dashed var(--border); border-radius:var(--radius); padding:26px 18px; text-align:center; color:var(--muted); font-size:13.5px; line-height:1.6;}
+  .empty b{color:var(--text); display:block; margin-bottom:4px; font-family:'Fraunces',serif; font-size:16px; font-weight:500;}
+
+  .focus-item{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:13px 15px; margin-bottom:9px; display:flex; gap:11px; align-items:flex-start;}
+  .focus-item .sq{width:12px; height:12px; border-radius:3px; background:var(--gold); flex:none; margin-top:3px;}
+  .focus-item .body{flex:1; min-width:0;}
+  .focus-item .wk{font-size:11px; color:var(--muted); font-weight:600; letter-spacing:.03em;}
+  .focus-item .ti{font-size:14.5px; margin-top:2px;}
+  .focus-item .cm{font-size:13px; color:var(--muted); font-style:italic; margin-top:3px; line-height:1.5;}
+
+  .month-label{font-family:'Fraunces',serif; font-size:13px; color:var(--gold-soft); margin:22px 2px 8px; letter-spacing:.03em;}
+  .week-row{display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:8px; cursor:pointer; transition:transform .1s;}
+  .week-row:active{transform:scale(.98);}
+  .week-row.is-current{border-color:var(--gold); border-left-color:var(--gold);}
+  .week-num{width:38px; height:38px; border-radius:10px; background:var(--surface2); display:flex; align-items:center; justify-content:center; flex:none; font-family:'Fraunces',serif; font-weight:600; font-size:14px;}
+  .week-row.is-current .week-num{background:var(--gold); color:#1a1508;}
+  .week-info{flex:1; min-width:0;}
+  .week-dates{font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:6px;}
+  .week-dates .sq{width:8px; height:8px; border-radius:2px; background:var(--gold); flex:none;}
+  .week-tasks-preview{font-size:13.5px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .week-badge{font-size:11px; padding:3px 9px; border-radius:100px; flex:none; background:var(--surface2); color:var(--muted);}
+
+  .swatch-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .swatch{width:24px; height:24px; border-radius:7px; border:2px solid transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; flex:none; transition:transform .12s;}
+  .swatch:active{transform:scale(.9);}
+  .swatch.none{background:var(--surface2); border-color:var(--border);}
+  .swatch.selected{border-color:var(--text);}
+  .swatch svg{width:11px; height:11px; opacity:0;}
+  .swatch.selected svg{opacity:1;}
+
+  .add-row{display:flex; gap:8px; margin:16px 0 20px; position:sticky; top:calc(8px + var(--safe-top)); z-index:5;}
+  .add-row input{flex:1; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:12px; padding:12px 14px; font-size:14.5px; font-family:'Inter',sans-serif;}
+  .add-row input::placeholder{color:var(--muted);}
+  .add-row button{background:var(--gold); color:#1a1508; border:none; border-radius:12px; width:46px; font-size:20px; font-weight:600; cursor:pointer;}
+
+  .task-card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:13px 14px; margin-bottom:9px;}
+  .task-top{display:flex; align-items:flex-start; gap:9px;}
+  .focus-toggle{width:21px; height:21px; border-radius:6px; border:2px solid var(--muted); flex:none; margin-top:1px; cursor:pointer; transition:all .15s;}
+  .focus-toggle.on{background:var(--gold); border-color:var(--gold);}
+  .done-toggle{width:21px; height:21px; border-radius:50%; border:2px solid var(--muted); flex:none; margin-top:1px; cursor:pointer; transition:all .15s; display:flex; align-items:center; justify-content:center;}
+  .done-toggle.on{background:var(--sage); border-color:var(--sage);}
+  .done-toggle svg{width:12px; height:12px; opacity:0;}
+  .done-toggle.on svg{opacity:1;}
+  .task-title{flex:1; font-size:14.5px; line-height:1.4; padding-top:1px;}
+  .task-title.done{color:var(--muted); text-decoration:line-through;}
+  input.task-title{background:none; border:none; color:var(--text); font-family:'Inter',sans-serif; min-width:0; outline:none;}
+  input.task-title:focus{border-bottom:1px solid var(--gold);}
+  .task-meta-row{display:flex; align-items:center; gap:8px; margin-top:9px; flex-wrap:wrap;}
+  .week-select{background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:9px; padding:6px 10px; font-size:12.5px; font-family:'Inter',sans-serif;}
+  .comment-input{width:100%; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:9px; padding:8px 10px; font-size:13px; margin-top:9px; font-family:'Inter',sans-serif; resize:none; min-height:34px;}
+  .comment-input::placeholder{color:var(--muted);}
+  .icon-btn{background:none; border:none; color:var(--muted); cursor:pointer; padding:4px; display:flex; align-items:center; justify-content:center;}
+  .icon-btn:active{color:var(--brick);}
+
+  .planned-row{display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:9px 12px; margin-bottom:7px; cursor:pointer;}
+  .planned-row .focus-toggle, .planned-row .done-toggle{width:19px; height:19px;}
+  .planned-row .task-title{flex:1; font-size:13.5px; padding-top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .planned-row .wk-badge{font-size:11px; color:var(--muted); background:var(--surface2); padding:3px 8px; border-radius:100px; flex:none;}
+  .planned-row .wk-dot{width:7px; height:7px; border-radius:2px; flex:none;}
+
+  .tabbar{position:fixed; left:0; right:0; bottom:0; z-index:20; background:rgba(19,23,34,0.86); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-top:1px solid var(--border); padding-bottom:var(--safe-bottom);}
+  .tabbar-inner{max-width:520px; margin:0 auto; display:flex;}
+  .tab{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:11px 4px 9px; background:none; border:none; color:var(--muted); cursor:pointer; font-family:'Inter',sans-serif; font-size:10.5px; font-weight:500;}
+  .tab svg{width:22px; height:22px;}
+  .tab.active{color:var(--gold);}
+
+  .modal-backdrop{position:fixed; inset:0; background:rgba(8,10,16,0.6); backdrop-filter:blur(3px); z-index:30; display:none; align-items:flex-end;}
+  .modal-backdrop.open{display:flex;}
+  .modal{background:var(--bg); width:100%; max-width:520px; margin:0 auto; border-radius:22px 22px 0 0; border:1px solid var(--border); border-bottom:none; max-height:88vh; overflow-y:auto; padding:18px 18px calc(28px + var(--safe-bottom)); animation:slideup .28s cubic-bezier(.2,.8,.3,1);}
+  @keyframes slideup{from{transform:translateY(40px); opacity:.4;} to{transform:none; opacity:1;}}
+  .modal-handle{width:36px; height:4px; background:var(--surface2); border-radius:3px; margin:0 auto 14px;}
+  .modal-head h2{margin:0 0 2px; font-size:22px; font-weight:600;}
+  .modal-head .range{color:var(--muted); font-size:13px; margin-bottom:12px;}
+  #modal-week-swatches{margin-bottom:16px;}
+  .modal-add{display:flex; gap:8px; margin-bottom:14px;}
+  .modal-add input{flex:1; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:12px; padding:11px 13px; font-size:14px; font-family:'Inter',sans-serif;}
+  .modal-add button{background:var(--gold); color:#1a1508; border:none; border-radius:12px; width:42px; font-size:19px; cursor:pointer;}
+  .close-x{position:absolute; right:16px; top:calc(16px + var(--safe-top) - 20px); background:var(--surface2); border:none; color:var(--text); width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+
+  .toast{position:fixed; bottom:calc(96px + var(--safe-bottom)); left:50%; transform:translateX(-50%) translateY(10px); background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:10px 16px; border-radius:100px; font-size:13px; z-index:40; opacity:0; pointer-events:none; transition:all .25s ease;}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .settings-row{display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); font-size:13.5px;}
+  .settings-row:last-child{border-bottom:none;}
+  .settings-row button{background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:9px; padding:7px 13px; font-size:12.5px; cursor:pointer;}
+  .install-banner{background:linear-gradient(135deg, rgba(224,172,79,0.14), rgba(224,172,79,0.05)); border:1px solid rgba(224,172,79,0.3); border-radius:14px; padding:13px 14px; display:none; align-items:center; gap:10px; margin-bottom:16px;}
+  .install-banner.show{display:flex;}
+  .install-banner span{flex:1; font-size:12.5px; color:var(--text); line-height:1.4;}
+  .install-banner button{background:var(--gold); color:#1a1508; border:none; border-radius:9px; padding:8px 12px; font-size:12.5px; font-weight:600; cursor:pointer; flex:none;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section class="view active" id="view-overview">
+    <div class="hero">
+      <div class="eyebrow">52 недели · <span id="hero-year"></span></div>
+      <h1>Год, сотканный <em>по неделям</em></h1>
+      <div class="sub">Всё, что запланировано и в фокусе — неделя за неделей.</div>
+    </div>
+
+    <div id="install-banner" class="install-banner">
+      <span>Установите приложение на телефон — будет работать как обычное, даже офлайн.</span>
+      <button id="install-btn">Установить</button>
+    </div>
+
+    <div class="ring-row">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 100 100" width="96" height="96">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0ac4f"/>
+              <stop offset="100%" stop-color="#f0c878"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="50" cy="50" r="42"></circle>
+          <circle class="ring-fg" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="ring-num"><b id="ring-week">1</b><span>НЕДЕЛЯ</span></div>
+      </div>
+      <div class="ring-stats">
+        <div class="ring-stat"><span class="dot" style="background:var(--gold)"></span><b id="stat-total">0</b><span>задач всего</span></div>
+        <div class="ring-stat"><span class="dot" style="background:var(--gold-soft)"></span><b id="stat-focus">0</b><span>в фокусе</span></div>
+        <div class="ring-stat"><span class="dot" style="background:var(--muted)"></span><b id="stat-backlog">0</b><span>без недели</span></div>
+      </div>
+    </div>
+
+    <div class="weave-card">
+      <div class="weave-head">
+        <h3>Полотно года</h3>
+        <div class="eyebrow" id="weave-current">неделя —</div>
+      </div>
+      <div class="weave-grid" id="weave-grid"></div>
+      <div class="weave-legend">
+        <span><span class="dot" style="background:var(--surface2)"></span>пусто</span>
+        <span><span class="dot" style="background:rgba(224,172,79,0.22)"></span>есть задачи</span>
+        <span><span class="dot" style="background:#fff"></span>в фокусе</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h3>В фокусе</h3>
+      <div class="eyebrow" id="focus-count"></div>
+    </div>
+    <div id="focus-feed"></div>
+
+    <div class="section-title"><h3>Настройки и данные</h3></div>
+    <div class="weave-card" style="margin-top:0;">
+      <div class="settings-row"><span>Экспорт данных (.json)</span><button id="btn-export">Экспорт</button></div>
+      <div class="settings-row"><span>Импорт из файла</span><button id="btn-import">Импорт</button></div>
+      <input type="file" id="file-import" accept="application/json" style="display:none;">
+      <div class="settings-row"><span>Сбросить всё</span><button id="btn-reset" style="border-color:var(--brick); color:var(--brick);">Сброс</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-weeks">
+    <div class="hero" style="padding-bottom:6px;">
+      <div class="eyebrow">Все недели</div>
+      <h1 style="font-size:26px;">Недели <em id="weeks-year"></em></h1>
+    </div>
+    <div id="weeks-list"></div>
+  </section>
+
+  <section class="view" id="view-backlog">
+    <div class="hero" style="padding-bottom:0;">
+      <div class="eyebrow">Список задач</div>
+      <h1 style="font-size:26px;">Задачи</h1>
+      <div class="sub">Добавляйте сюда всё, что нужно сделать — потом назначите неделю.</div>
+    </div>
+    <div class="add-row">
+      <input id="new-task-input" type="text" placeholder="Новая задача…" maxlength="200">
+      <button id="add-task-btn">+</button>
+    </div>
+    <div id="backlog-unassigned"></div>
+
+    <div class="section-title"><h3>Запланировано</h3><div class="eyebrow" id="planned-count"></div></div>
+    <div id="backlog-planned"></div>
+  </section>
+
+</div>
+
+<nav class="tabbar">
+  <div class="tabbar-inner">
+    <button class="tab active" data-view="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Обзор
+    </button>
+    <button class="tab" data-view="weeks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Недели
+    </button>
+    <button class="tab" data-view="backlog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>
+      Задачи
+    </button>
+  </div>
+</nav>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <button class="close-x" id="modal-close">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <div class="eyebrow" id="modal-eyebrow">НЕДЕЛЯ</div>
+      <h2 id="modal-title">Неделя 1</h2>
+      <div class="range" id="modal-range"></div>
+      <div id="modal-week-swatches"></div>
+    </div>
+    <div class="modal-add">
+      <input id="modal-task-input" type="text" placeholder="Добавить задачу на эту неделю…" maxlength="200">
+      <button id="modal-add-btn">+</button>
+    </div>
+    <div id="modal-tasks"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORE_KEY = "weeks52_data_v3";
+  var PREV_KEYS = ["weeks52_data_v2","weeks52_data_v1"];
+  var YEAR = new Date().getFullYear();
+
+  var WEEK_COLORS = ['#6f9ceb','#b98be0','#5fc9a0','#f08fae','#f0c878','#9aa6bd'];
+
+  function migrateOld(){
+    for(var i=0;i<PREV_KEYS.length;i++){
+      try{
+        var raw = localStorage.getItem(PREV_KEYS[i]);
+        if(!raw) continue;
+        var old = JSON.parse(raw);
+        var tasks = (old.tasks||[]).map(function(t){
+          return {id:t.id, title:t.title, week:t.week, focus: !!t.focus || !!t.done, done:false, comment:t.comment||"", createdAt:t.createdAt||Date.now()};
+        });
+        return {year: old.year||YEAR, tasks: tasks, weekColors:{}};
+      }catch(e){}
+    }
+    return null;
+  }
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    var migrated = migrateOld();
+    if(migrated) return migrated;
+    return { year: YEAR, tasks: [], weekColors: {} };
+  }
+  function saveState(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  var state = loadState();
+  if(!state.year) state.year = YEAR;
+  if(!state.weekColors) state.weekColors = {};
+  state.tasks.forEach(function(t){ if(typeof t.done!=='boolean') t.done=false; if(typeof t.focus!=='boolean') t.focus=false; });
+
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+
+  function yearStart(y){ return new Date(y,0,1,0,0,0,0); }
+  function weekRange(n){
+    var start = new Date(yearStart(state.year).getTime() + (n-1)*7*86400000);
+    var end;
+    if(n===52){ end = new Date(state.year+1,0,1,0,0,0,0); end = new Date(end.getTime()-86400000); }
+    else { end = new Date(start.getTime() + 6*86400000); }
+    return {start:start, end:end};
+  }
+  function fmtShort(d){ return d.toLocaleDateString('ru-RU',{day:'numeric', month:'short'}); }
+  function currentWeekNum(){
+    var now = new Date();
+    if(now.getFullYear() !== state.year){ return now.getFullYear() > state.year ? 52 : 1; }
+    var diff = now - yearStart(state.year);
+    var n = Math.floor(diff/(7*86400000)) + 1;
+    return Math.min(Math.max(n,1),52);
+  }
+  var MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+
+  function tasksForWeek(n){ return state.tasks.filter(function(t){return t.week===n;}); }
+  function unassignedTasks(){ return state.tasks.filter(function(t){return t.week===null && !t.done;}).sort(function(a,b){return b.createdAt-a.createdAt;}); }
+  function plannedTasks(){ return state.tasks.filter(function(t){return t.week!==null && !t.done;}).sort(function(a,b){return a.week-b.week;}); }
+  function addTask(title, week){
+    if(!title || !title.trim()) return;
+    state.tasks.push({id:uid(), title:title.trim(), week:(week===undefined?null:week), focus:false, done:false, comment:"", createdAt:Date.now()});
+    saveState();
+  }
+  function toggleFocus(id){
+    var t = state.tasks.find(function(x){return x.id===id;});
+    if(!t) return;
+    t.focus = !t.focus;
+    saveState();
+  }
+  function toggleDone(id){
+    var t = state.tasks.find(function(x){return x.id===id;});
+    if(!t) return;
+    t.done = !t.done;
+    saveState();
+  }
+  function setTitle(id, val){
+    var t = state.tasks.find(function(x){return x.id===id;});
+    if(!t) return;
+    var trimmed = (val||'').trim();
+    if(trimmed) t.title = trimmed;
+    saveState();
+  }
+  function setComment(id, val){
+    var t = state.tasks.find(function(x){return x.id===id;});
+    if(!t) return;
+    t.comment = val;
+    saveState();
+  }
+  function setWeek(id, week){
+    var t = state.tasks.find(function(x){return x.id===id;});
+    if(!t) return;
+    t.week = (week==="" ? null : parseInt(week,10));
+    saveState();
+  }
+  function removeTask(id){
+    state.tasks = state.tasks.filter(function(x){return x.id!==id;});
+    saveState();
+  }
+  function getWeekColor(n){ return state.weekColors[n] || null; }
+  function setWeekColor(n, color){
+    var cur = state.weekColors[n] || null;
+    if(cur===color){ delete state.weekColors[n]; }
+    else { state.weekColors[n] = color; }
+    saveState();
+  }
+
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1800);
+  }
+
+  var views = { overview: document.getElementById('view-overview'), weeks: document.getElementById('view-weeks'), backlog: document.getElementById('view-backlog') };
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      tabs.forEach(function(t){t.classList.remove('active');});
+      tab.classList.add('active');
+      Object.keys(views).forEach(function(k){views[k].classList.remove('active');});
+      views[tab.dataset.view].classList.add('active');
+      renderAll();
+    });
+  });
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+  }
+
+  function swatchRowHtml(selected, extraClass){
+    var html = '<div class="swatch-row' + (extraClass?' '+extraClass:'') + '">';
+    html += '<div class="swatch none' + (!selected?' selected':'') + '" data-color=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></div>';
+    WEEK_COLORS.forEach(function(c){
+      html += '<div class="swatch' + (selected===c?' selected':'') + '" data-color="'+c+'" style="background:'+c+'">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="#10131c" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function renderOverview(){
+    document.getElementById('hero-year').textContent = state.year;
+    document.getElementById('weeks-year').textContent = state.year;
+
+    var cw = currentWeekNum();
+    document.getElementById('ring-week').textContent = cw;
+    document.getElementById('weave-current').textContent = 'неделя ' + cw + ' из 52';
+
+    var total = state.tasks.length;
+    var focusCount = state.tasks.filter(function(t){return t.focus && !t.done;}).length;
+    var backlogCount = state.tasks.filter(function(t){return t.week===null && !t.done;}).length;
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-focus').textContent = focusCount;
+    document.getElementById('stat-backlog').textContent = backlogCount;
+
+    var grid = document.getElementById('weave-grid');
+    grid.innerHTML = "";
+    for(var n=1; n<=52; n++){
+      var wt = tasksForWeek(n);
+      var hasFocus = wt.some(function(t){return t.focus && !t.done;});
+      var wc = getWeekColor(n);
+      var cell = document.createElement('div');
+      cell.className = 'weave-cell';
+      if(wt.length) cell.className += ' has-tasks';
+      if(n===cw) cell.className += ' current';
+      if(wc) cell.style.background = wc;
+      if(hasFocus){
+        var dot = document.createElement('div');
+        dot.className = 'focus-dot';
+        cell.appendChild(dot);
+      }
+      cell.title = 'Неделя ' + n;
+      cell.addEventListener('click', function(){
+        var num = Array.prototype.indexOf.call(grid.children, this) + 1;
+        openWeekModal(num);
+      });
+      grid.appendChild(cell);
+    }
+
+    var focusTasks = state.tasks.filter(function(t){return t.focus && !t.done;}).sort(function(a,b){return (a.week||999)-(b.week||999);});
+    var feedEl = document.getElementById('focus-feed');
+    document.getElementById('focus-count').textContent = focusTasks.length ? focusTasks.length : '';
+    if(!focusTasks.length){
+      feedEl.innerHTML = '<div class="empty"><b>Пока пусто</b>Отметьте квадратом главную задачу недели — она появится здесь.</div>';
+    } else {
+      feedEl.innerHTML = focusTasks.map(function(t){
+        return '<div class="focus-item">' +
+          '<div class="sq"></div>' +
+          '<div class="body">' +
+            '<div class="wk">' + (t.week ? 'НЕДЕЛЯ ' + t.week : 'БЕЗ НЕДЕЛИ') + '</div>' +
+            '<div class="ti">' + escapeHtml(t.title) + '</div>' +
+            (t.comment ? '<div class="cm">«' + escapeHtml(t.comment) + '»</div>' : '') +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  function renderWeeksList(){
+    var el = document.getElementById('weeks-list');
+    var cw = currentWeekNum();
+    var html = "";
+    var lastMonth = -1;
+    for(var n=1; n<=52; n++){
+      var r = weekRange(n);
+      var m = r.start.getMonth();
+      if(m !== lastMonth){ html += '<div class="month-label">' + MONTHS[m] + '</div>'; lastMonth = m; }
+      var wt = tasksForWeek(n);
+      var hasFocus = wt.some(function(t){return t.focus && !t.done;});
+      var wc = getWeekColor(n);
+      var badge = wt.length ? '<span class="week-badge">' + wt.length + '</span>' : '';
+      var preview = wt.length ? wt.map(function(t){return t.title;}).join(' · ') : 'Нет задач';
+      var borderStyle = wc ? ' style="border-left-color:'+wc+'"' : '';
+      html += '<div class="week-row' + (n===cw?' is-current':'') + '" data-week="' + n + '"' + borderStyle + '>' +
+        '<div class="week-num">' + n + '</div>' +
+        '<div class="week-info">' +
+          '<div class="week-dates">' + (hasFocus?'<span class="sq"></span>':'') + fmtShort(r.start) + ' — ' + fmtShort(r.end) + (n===cw?' · сейчас':'') + '</div>' +
+          '<div class="week-tasks-preview" style="color:' + (wt.length?'var(--text)':'var(--muted)') + '">' + escapeHtml(preview) + '</div>' +
+        '</div>' + badge +
+      '</div>';
+    }
+    el.innerHTML = html;
+    el.querySelectorAll('.week-row').forEach(function(row){
+      row.addEventListener('click', function(){ openWeekModal(parseInt(row.dataset.week,10)); });
+    });
+  }
+
+  function weekOptionsHtml(selected){
+    var opts = '<option value="">Без недели</option>';
+    var cw = currentWeekNum();
+    for(var n=1;n<=52;n++){
+      var r = weekRange(n);
+      var label = 'Нед. ' + n + ' (' + fmtShort(r.start) + ')' + (n===cw?' · сейчас':'');
+      opts += '<option value="'+n+'"' + (selected===n?' selected':'') + '>' + label + '</option>';
+    }
+    return opts;
+  }
+
+  function taskCardHtml(t){
+    return '<div class="task-card" data-id="'+t.id+'">' +
+      '<div class="task-top">' +
+        '<div class="focus-toggle' + (t.focus?' on':'') + '" data-act="focus" title="Фокус"></div>' +
+        '<input type="text" class="task-title' + (t.done?' done':'') + '" data-act="title" maxlength="200" value="' + escapeHtml(t.title) + '">' +
+        '<div class="done-toggle' + (t.done?' on':'') + '" data-act="done" title="Готово"><svg viewBox="0 0 24 24" fill="none" stroke="#10131c" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>' +
+        '<button class="icon-btn" data-act="del"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>' +
+      '</div>' +
+      '<div class="task-meta-row">' +
+        '<select class="week-select" data-act="week">' + weekOptionsHtml(t.week) + '</select>' +
+      '</div>' +
+      '<textarea class="comment-input" placeholder="Комментарий…" data-act="comment" rows="1">'+escapeHtml(t.comment||'')+'</textarea>' +
+    '</div>';
+  }
+
+  function bindTaskCard(card, rerender){
+    var id = card.dataset.id;
+    card.querySelector('[data-act="focus"]').addEventListener('click', function(){ toggleFocus(id); rerender(); });
+    card.querySelector('[data-act="done"]').addEventListener('click', function(){ toggleDone(id); rerender(); });
+    card.querySelector('[data-act="del"]').addEventListener('click', function(){ if(confirm('Удалить задачу?')){ removeTask(id); rerender(); } });
+    card.querySelector('[data-act="week"]').addEventListener('change', function(e){ setWeek(id, e.target.value); rerender(); });
+    var titleInput = card.querySelector('[data-act="title"]');
+    titleInput.addEventListener('blur', function(){ setTitle(id, titleInput.value); });
+    titleInput.addEventListener('keydown', function(e){ if(e.key==='Enter') titleInput.blur(); });
+    var comment = card.querySelector('[data-act="comment"]');
+    comment.addEventListener('input', function(){ comment.style.height = 'auto'; comment.style.height = comment.scrollHeight + 'px'; });
+    comment.addEventListener('blur', function(){ setComment(id, comment.value); });
+  }
+
+  function plannedRowHtml(t){
+    var wc = getWeekColor(t.week);
+    return '<div class="planned-row" data-id="'+t.id+'" data-week="'+t.week+'">' +
+        '<div class="focus-toggle' + (t.focus?' on':'') + '" data-act="focus" title="Фокус"></div>' +
+        '<input type="text" class="task-title' + (t.done?' done':'') + '" data-act="title" maxlength="200" value="' + escapeHtml(t.title) + '">' +
+        (wc ? '<span class="wk-dot" style="background:'+wc+'"></span>' : '') +
+        '<span class="wk-badge">Нед. ' + t.week + '</span>' +
+        '<div class="done-toggle' + (t.done?' on':'') + '" data-act="done" title="Готово"><svg viewBox="0 0 24 24" fill="none" stroke="#10131c" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>' +
+        '<button class="icon-btn" data-act="del"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>' +
+      '</div>';
+  }
+
+  function bindPlannedRow(row){
+    var id = row.dataset.id;
+    row.querySelector('[data-act="focus"]').addEventListener('click', function(e){ e.stopPropagation(); toggleFocus(id); renderAll(); });
+    row.querySelector('[data-act="done"]').addEventListener('click', function(e){ e.stopPropagation(); toggleDone(id); renderAll(); });
+    row.querySelector('[data-act="del"]').addEventListener('click', function(e){ e.stopPropagation(); if(confirm('Удалить задачу?')){ removeTask(id); renderAll(); } });
+    var titleInput = row.querySelector('[data-act="title"]');
+    titleInput.addEventListener('click', function(e){ e.stopPropagation(); });
+    titleInput.addEventListener('blur', function(){ setTitle(id, titleInput.value); });
+    titleInput.addEventListener('keydown', function(e){ if(e.key==='Enter') titleInput.blur(); });
+    row.addEventListener('click', function(){ openWeekModal(parseInt(row.dataset.week,10)); });
+  }
+
+  function renderBacklog(){
+    var elU = document.getElementById('backlog-unassigned');
+    var listU = unassignedTasks();
+    if(!listU.length){ elU.innerHTML = '<div class="empty"><b>Список пуст</b>Добавьте задачу выше — потом назначите ей неделю.</div>'; }
+    else {
+      elU.innerHTML = listU.map(taskCardHtml).join('');
+      elU.querySelectorAll('.task-card').forEach(function(card){ bindTaskCard(card, renderAll); });
+    }
+
+    var elP = document.getElementById('backlog-planned');
+    var listP = plannedTasks();
+    document.getElementById('planned-count').textContent = listP.length ? listP.length : '';
+    if(!listP.length){ elP.innerHTML = '<div class="empty"><b>Пока ничего не запланировано</b>Назначьте неделю задаче — она появится тут, пока не будет отмечена как готовая.</div>'; }
+    else {
+      elP.innerHTML = listP.map(plannedRowHtml).join('');
+      elP.querySelectorAll('.planned-row').forEach(bindPlannedRow);
+    }
+  }
+
+  var modalBackdrop = document.getElementById('modal-backdrop');
+  var modalWeek = null;
+  function openWeekModal(n){
+    modalWeek = n;
+    var r = weekRange(n);
+    var cw = currentWeekNum();
+    document.getElementById('modal-eyebrow').textContent = (n===cw?'ТЕКУЩАЯ НЕДЕЛЯ':'НЕДЕЛЯ ' + n);
+    document.getElementById('modal-title').textContent = 'Неделя ' + n;
+    document.getElementById('modal-range').textContent = fmtShort(r.start) + ' — ' + fmtShort(r.end) + ', ' + state.year;
+    renderWeekSwatches();
+    renderModalTasks();
+    modalBackdrop.classList.add('open');
+  }
+  function renderWeekSwatches(){
+    var wrap = document.getElementById('modal-week-swatches');
+    wrap.innerHTML = swatchRowHtml(getWeekColor(modalWeek));
+    wrap.querySelectorAll('.swatch').forEach(function(sw){
+      sw.addEventListener('click', function(){
+        setWeekColor(modalWeek, sw.dataset.color);
+        renderWeekSwatches();
+      });
+    });
+  }
+  function closeModal(){ modalBackdrop.classList.remove('open'); modalWeek = null; renderAll(); }
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', function(e){ if(e.target===modalBackdrop) closeModal(); });
+
+  function renderModalTasks(){
+    var el = document.getElementById('modal-tasks');
+    var list = tasksForWeek(modalWeek);
+    if(!list.length){ el.innerHTML = '<div class="empty"><b>На этой неделе пока пусто</b>Добавьте первую задачу выше.</div>'; return; }
+    el.innerHTML = list.map(taskCardHtml).join('');
+    el.querySelectorAll('.task-card').forEach(function(card){ bindTaskCard(card, renderModalTasks); });
+  }
+
+  document.getElementById('modal-add-btn').addEventListener('click', function(){
+    var input = document.getElementById('modal-task-input');
+    if(input.value.trim()){ addTask(input.value, modalWeek); input.value = ""; renderModalTasks(); }
+  });
+  document.getElementById('modal-task-input').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('modal-add-btn').click(); });
+
+  document.getElementById('add-task-btn').addEventListener('click', function(){
+    var input = document.getElementById('new-task-input');
+    if(input.value.trim()){ addTask(input.value, null); input.value = ""; renderAll(); }
+  });
+  document.getElementById('new-task-input').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('add-task-btn').click(); });
+
+  document.getElementById('btn-export').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = '52weeks-' + state.year + '-backup.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('Файл сохранён');
+  });
+  document.getElementById('btn-import').addEventListener('click', function(){ document.getElementById('file-import').click(); });
+  document.getElementById('file-import').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(reader.result);
+        if(data && Array.isArray(data.tasks)){
+          state = data; if(!state.year) state.year = YEAR; if(!state.weekColors) state.weekColors={};
+          state.tasks.forEach(function(t){ if(typeof t.done!=='boolean') t.done=false; if(typeof t.focus!=='boolean') t.focus=false; });
+          saveState(); renderAll(); toast('Данные загружены');
+        } else { toast('Неверный формат файла'); }
+      }catch(err){ toast('Не удалось прочитать файл'); }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+  document.getElementById('btn-reset').addEventListener('click', function(){
+    if(confirm('Удалить все задачи безвозвратно?')){ state = {year: YEAR, tasks: [], weekColors:{}}; saveState(); renderAll(); toast('Всё очищено'); }
+  });
+
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferredPrompt = e; document.getElementById('install-banner').classList.add('show');
+  });
+  document.getElementById('install-btn').addEventListener('click', function(){
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(function(){ deferredPrompt = null; document.getElementById('install-banner').classList.remove('show'); });
+  });
+  window.addEventListener('appinstalled', function(){ document.getElementById('install-banner').classList.remove('show'); });
+
+  try{
+    function iconDataUrl(size){
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 100 100">' +
+        '<rect width="100" height="100" rx="20" fill="%2310131c"/>' +
+        '<rect x="14" y="14" width="72" height="72" rx="12" fill="none" stroke="%23e0ac4f" stroke-width="4"/>' +
+        '<text x="50" y="60" font-family="Georgia,serif" font-size="30" fill="%23e0ac4f" text-anchor="middle">52</text>' +
+        '</svg>';
+      return 'data:image/svg+xml,' + svg;
+    }
+    var manifest = {
+      name: "52 недели", short_name: "52 недели", description: "Планирование и трекинг задач по неделям года",
+      start_url: ".", display: "standalone", background_color: "#10131c", theme_color: "#10131c",
+      icons: [ {src: iconDataUrl(192), sizes:"192x192", type:"image/svg+xml"}, {src: iconDataUrl(512), sizes:"512x512", type:"image/svg+xml"} ]
+    };
+    var manifestBlob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+    var manifestUrl = URL.createObjectURL(manifestBlob);
+    var link = document.createElement('link'); link.rel = 'manifest'; link.href = manifestUrl; document.head.appendChild(link);
+    var linkIcon = document.createElement('link'); linkIcon.rel = 'icon'; linkIcon.href = iconDataUrl(64); document.head.appendChild(linkIcon);
+    var linkApple = document.createElement('link'); linkApple.rel = 'apple-touch-icon'; linkApple.href = iconDataUrl(192); document.head.appendChild(linkApple);
+  }catch(e){}
+
+  if('serviceWorker' in navigator){
+    var swCode = "self.addEventListener('install', function(e){ self.skipWaiting(); });" +
+      "self.addEventListener('activate', function(e){ self.clients.claim(); });" +
+      "self.addEventListener('fetch', function(e){ e.respondWith(fetch(e.request).catch(function(){ return caches.match(e.request); })); });";
+    try{
+      var swBlob = new Blob([swCode], {type:'application/javascript'});
+      var swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(function(){});
+    }catch(e){}
+  }
+
+  function renderAll(){ renderOverview(); renderWeeksList(); renderBacklog(); }
+  renderAll();
+})();
+</script>
+</body>
+</html>
